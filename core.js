@@ -457,6 +457,11 @@ function _settleWeek(d, added) {
 
 /* ---------- Outcomes ---------- */
 const _once = key => (S.seen.did[key] ? false : (S.seen.did[key] = 1, true));
+// The day an outcome belongs to, for use inside a sentence.
+function dayWord(d) {
+  const ago = _diff(d, today());
+  return ago === 0 ? 'today' : ago === 1 ? 'yesterday' : toDate(d).toLocaleDateString(undefined, ago < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'long' });
+}
 const _blankOutcome = () => ({ ok: false, added: false, xp: 0, base: 0, levelUp: null, unlocks: [], badges: [], stages: [], full: false, chestReady: false, quests: null, week: false, back: false, setDone: null, sets: [], message: '', saved: true });
 const _no = message => ({ ..._blankOutcome(), message: message || '' });
 
@@ -495,8 +500,9 @@ function _act(d, added, change) {
     if (_hasBonus('back', d)) o.back = _once('back:' + d);
   }
   o.xp = _total() - before;
-  o.message = [message, o.full && 'Whole list done. That is a full day. Go enjoy it.', o.week && 'Weekly challenge done, and a find is waiting.', o.setDone && `${o.setDone.name} set complete.`,
-    o.quests === 'all' && 'All three quests done.', o.back && 'Good to see you. One small thing is plenty.', o.chestReady && !o.full && 'A good day. The chest is ready.',
+  o.day = d;
+  o.message = [message, o.full && (d === today() ? 'Whole list done. That is a full day. Go enjoy it.' : `Everything on the list for ${dayWord(d)} is done.`), o.week && 'Weekly challenge done, and a find is waiting.', o.setDone && `${o.setDone.name} set complete.`,
+    o.quests === 'all' && 'All three quests done.', o.back && 'Good to see you. One small thing is plenty.', o.chestReady && !o.full && (d === today() ? 'A good day. The chest is ready.' : `That makes ${dayWord(d)} a good day, and its chest is ready.`),
     ...o.stages.map(s => (/[.!?]$/.test(s.text) ? s.text : s.text + '.')), o.badges.length && `New badge: ${o.badges.map(b => b.name).join(', ')}.`].filter(Boolean).slice(0, 3).join(' ');
   Object.assign(o, extra);
   o.saved = save();
@@ -624,9 +630,13 @@ function swapQuest(index) {
 
 /* ---------- Weekly challenge ---------- */
 const _inWeek = (l, m) => l.d >= m && l.d <= addDays(m, 6);
+const _weekLike = id => { const w = WEEKLY.find(x => _tid('w', x[0]) === id); return w && w[4] && w[4].like; };
 function _weekN(w, m) {
-  if (w.track === 'tap') return w.taps;
   const list = acts().filter(l => _inWeek(l, m));
+  if (w.track === 'tap') { // days with the matching habit count by themselves
+    const like = _weekLike(w.id);
+    return w.taps + (like ? new Set(list.filter(l => l.k === 'habit' && like.test(l.t)).map(l => l.d)).size : 0);
+  }
   if (w.track === 'areas') return new Set(list.flatMap(_credits)).size;
   const a = w.track.slice(5);
   return new Set(list.filter(l => _credits(l).includes(a)).map(l => l.d)).size;
@@ -659,7 +669,7 @@ function weekInfo() {
   _snap();
   const m = monday(today()), w = S.weeks[m], show = o => ({ id: o.id, title: fill(o.t), cat: o.c, n: o.n, xp: o.x, track: o.track });
   if (!w) return { chosen: null, options: _weekOptions(m).map(show), n: 0, target: 0, done: false, monday: m };
-  return { chosen: show(w), options: [], n: Math.min(_weekN(w, m), w.n), target: w.n, done: !!_weekWon(m), monday: m };
+  return { chosen: show(w), options: [], n: Math.min(_weekN(w, m), w.n), target: w.n, done: !!_weekWon(m), monday: m, taps: w.taps, auto: !!_weekLike(w.id) };
 }
 function chooseWeek(id) {
   const m = monday(today()), o = !S.weeks[m] && _weekOptions(m).find(x => x.id === id);
@@ -669,7 +679,7 @@ function chooseWeek(id) {
 function bumpWeek(by = 1) {
   const w = S.weeks[monday(today())];
   if (!w || w.track !== 'tap') return _no();
-  const next = clamp(w.taps + (by < 0 ? -1 : 1), 0, w.n), up = next > w.taps;
+  const own = _weekN(w, monday(today())) - w.taps, next = clamp(w.taps + (by < 0 ? -1 : 1), 0, Math.max(w.taps, w.n - own)), up = next > w.taps;
   if (next === w.taps) return _no();
   return _act(today(), up, () => { w.taps = next; return { count: next, n: w.n }; });
 }

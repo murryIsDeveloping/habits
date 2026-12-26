@@ -119,7 +119,7 @@ function refocus(el = $('#view'), where) {
 let tab = 'today', day = today(), lastToday = day;
 let valleyTab = 'valley', part = partNow();
 let ideaCat = 'all', ideaTime = 'all', ideaSeed = 1, ideaMax = 30, moreGoals = false;
-const skipped = new Set();      // evening habits passed over this morning
+const lateDone = new Set();     // last night's habits ticked this morning, kept on the card so nothing jumps
 let installEvent = null, pop = null, pose = '', poseTimer, dogAway = false;
 
 function partNow() { const h = new Date().getHours(); return h >= 4 && h < 12 ? 'am' : h >= 12 && h < 18 ? 'day' : 'pm'; }
@@ -175,7 +175,7 @@ function todayHead() {
       <div class="lvl" id="lvl">${bar(L.into, L.need, `Progress to level ${L.level + 1}`)}
       <p><span><span id="xp">${L.into.toLocaleString()}</span> / ${L.need.toLocaleString()} XP</span>${run ? `<span class="streak">${run}</span>` : ''}</p></div>
     </div>
-    ${S.dog.hidden || dogAway || momentDone() && part === 'pm' ? '' : `<button class="dogspot" data-key="dog" data-act="dog" aria-label="${esc(dogName())}. Tap for a trick">${dogNow()}</button>`}
+    ${S.dog.hidden || dogAway || dogOut() ? '' : `<button class="dogspot" data-key="dog" data-act="dog" aria-label="${esc(dogName())}. Tap for a trick">${dogNow()}</button>`}
     <button class="chest ${s.chest}" data-key="chest" data-act="chest" aria-label="${s.chest === 'ready' ? "Open this day's chest" : s.chest === 'open' ? 'Chest opened' : `Chest: ${s.target - s.count} more to open it`}">
       ${chestSVG(s.chest === 'open')}<span class="pips" aria-hidden="true">${s.chest === 'locked' ? Array.from({ length: s.target }, (_, i) => `<i class="${i < s.count ? 'on' : ''}"></i>`).join('') : chestText}</span></button>
   </header>`;
@@ -184,6 +184,7 @@ const smallHead = (title, line, P = sunAt(today())) => `<header class="sky small
     ${art(valley(true), 'aria-hidden="true"', P)}<div class="sky-in"><h1 data-home tabindex="-1">${title}</h1><p class="title">${line}</p></div></header>`;
 
 /* ---------- The one card at the top of Today ---------- */
+const dogOut = () => part === 'pm' && momentDone() && dayState(today()).good;   // he only goes exploring when he will bring something back
 const momentDone = () => S.moments.some(m => m.d === today());
 const card = (key, title, text, inner = '') => `<div class="card now" data-key="card-${key}"><div class="card-t"><h2>${title}</h2>${text ? `<p>${text}</p>` : ''}</div>${inner}</div>`;
 const easiest = () => {
@@ -191,6 +192,23 @@ const easiest = () => {
   const good = open.filter(r => !r.p || r.p === part);
   return (good.length ? good : open)[0] || null;
 };
+
+// Yesterday's evening habits, all on one card. Only after a day with something in it, and gone for good once closed.
+function lastNight() {
+  const y = addDays(today(), -1);
+  if (!yesterdayLeft().length || S.seen.lateSkip === today() || !dayCounts()[y] || S.seen.did['back:' + today()]) return '';
+  const all = rowsFor(y).filter(r => r.kind === 'habit' && r.p === 'pm' && (!r.done || lateDone.has(r.id))), some = all.slice(0, all.length > 4 ? 3 : 4);
+  return `<div class="card now late" data-key="card-late"><div class="card-t"><h2>Last night</h2></div><button class="btn plain" data-act="lateskip" aria-label="Close last night">Close</button>
+    <ul>${some.map(r => `<li data-key="late-${esc(r.id)}"><button class="tick" data-act="late" data-id="${esc(r.id)}" aria-pressed="${r.done}"><span class="box">${ico('check')}</span><span class="txt">${esc(r.title)}</span></button></li>`).join('')}
+    ${all.length > some.length ? `<li data-key="late-more"><button class="tick" data-act="day" data-n="-1"><span class="txt">${all.length - some.length} more on yesterday\u2019s list</span>${ico('right')}</button></li>` : ''}</ul></div>`;
+}
+const chestName = d => { const w = dayWord(d); return /^\d|\d$/.test(w) ? `The chest from ${w}` : `${cap(w)}\u2019s chest`; };
+// A chest from an earlier day waits here until it is opened. The one in the header is always the day on screen.
+function waitingChest() {
+  const w = chestsWaiting().filter(d => d !== today()).reverse();
+  if (day !== today() || !w.length) return '';
+  return `<button class="slim waiting" data-key="waiting" data-act="chest" data-d="${w[0]}"><span class="mini-chest" aria-hidden="true">${chestSVG(false)}</span><span class="txt"><b>${chestName(w[0])} is ready</b>${w.length > 1 ? `<small>${w.length - 1} more after this one</small>` : ''}</span><span class="tag">Open</span></button>`;
+}
 
 function nowCard() {
   if (day !== today()) return '';
@@ -200,14 +218,15 @@ function nowCard() {
     const kept = [`level ${levelInfo().level}`, st.goodDays ? plural(st.goodDays, 'good day') : '', findsInfo().owned.size ? plural(findsInfo().owned.size, 'find') : ''].filter(Boolean);
     return card('back', 'Good to see you', `${cap(kept.join(', '))}, all still here. One small thing is plenty.`, easy ? easyBtn(easy) : '');
   }
+  if (part === 'am' && st.usedYesterday && !s.count && S.seen.restOk !== today()) return card('rest', 'Yesterday was a rest day', `Your ${st.now}-day run is safe.`, '<button class="btn main" data-act="restok">Good</button>');
+  if (part === 'am' && lateDone.size) { const L = lastNight(); if (L) return L; }   // half way through it: leave it under his thumb
   const n = pendingFinds();
   if (n) return card('finds', S.dog.hidden ? 'A parcel has arrived' : `${esc(cap(dogName()))} is back`, S.dog.hidden ? 'Something turned up overnight.' : n > 1 ? 'And carrying quite a lot.' : 'And carrying something.', `<button class="btn main" data-act="finds">Have a look</button>`);
   if (part === 'am') {
-    const L = yesterdayLeft().find(r => !skipped.has(r.id));
-    if (L) return card('late', 'Last night', esc(L.title), `<div class="pair"><button class="btn main" data-act="late" data-id="${esc(L.id)}">${ico('check')}Did it</button><button class="btn plain" data-act="skip" data-id="${esc(L.id)}">Skip</button></div>`);
+    const L = lastNight();
+    if (L) return L;
     const R = recapInfo();
     if (R) return card('recap', 'Your week, looking good', 'Three short cards.', '<button class="btn main" data-act="recap">See it</button>');
-    if (st.usedYesterday && !s.count) return card('rest', 'Yesterday was a rest day', `Your ${st.now}-day run is safe.`);
     const m = memoryFor(day);
     if (m) return card('memory', m.label, `\u201c${esc(m.t)}\u201d`);
     if (easy && !s.count) return card('easy', 'An easy one to start', '', easyBtn(easy));
@@ -215,11 +234,12 @@ function nowCard() {
   if (part === 'pm') {
     if (!momentDone()) return `<form class="card now" data-key="card-moment" id="moment"><div class="card-t"><h2><label for="best">Best bit of today?</label></h2></div>
       <div class="line"><input id="best" name="t" maxlength="140" autocomplete="off" placeholder="One line is enough"><button class="btn main" type="submit">Save</button></div></form>`;
-    return card('night', S.dog.hidden ? 'That is today, saved' : `${esc(cap(dogName()))} is off exploring`, 'See you in the morning.');
+    return card('night', S.dog.hidden ? 'That is today, saved' : `${esc(cap(dogName()))} is ${s.good ? 'off exploring' : 'having a night in'}`, 'See you in the morning.');
   }
   if (s.full) return card('full', 'That\u2019s a full day', 'Go enjoy it.');
-  const sip = rowsFor(day).find(r => r.n > 1 && !r.done);
-  if (sip) return card('count', say(sip.title), sip.count ? `${sip.count} of ${sip.n} so far.` : 'A little at a time through the day.', `<button class="btn main" data-act="count" data-id="${esc(sip.id)}" data-n="1" aria-label="Add one">+1</button>`);
+  // Every second day, or when no habit has a short version left, a quest gets the spot.
+  const Q = questsFor(day), quest = Q.find(q => !q.done);
+  if (quest && (!easy || toDate(day).getDate() % 2 && !Q.some(q => q.done))) return card('quest', 'A small quest', '', `<button class="btn main wide" data-act="quest" data-id="${esc(quest.id)}">${ico('check')}<span>${say(quest.title)}</span></button>`);
   if (easy) return card('two', 'Got two minutes?', '', easyBtn(easy));
   return s.good ? card('good', 'A good day already', 'Anything else is a bonus.') : '';
 }
@@ -264,7 +284,7 @@ function viewToday() {
   const rows = rowsFor(day), s = dayState(day), isToday = day === today();
   const Q = isToday ? questsFor(day) : [], qDone = Q.filter(q => q.done).length;
   return todayHead() + `<section class="first" data-key="list">
-      ${nowCard()}
+      ${waitingChest()}${nowCard()}
       <div class="daynav" data-key="nav">
         <button class="icon" data-act="day" data-n="-1" aria-label="Previous day" ${day <= addDays(today(), -DAYS_BACK) ? 'disabled' : ''}>${ico('left')}</button>
         <h2>${dayName(day)} <span>${nice(day)}</span></h2>
@@ -307,10 +327,10 @@ function weekCard() {
   if (!w.chosen) return `<div class="card" data-key="week"><h3>Pick one for this week</h3><p>Everything since Monday counts, whenever you choose.</p><div class="btns"><button class="btn main" data-act="week">See the three</button></div></div>`;
   const c = w.chosen, tap = c.track === 'tap';
   return `<div class="card" data-key="week" style="--c:${area(c.cat).color}"><div class="gt">${dot(c.cat)}<b>${say(c.title)}</b></div>${bar(w.n, w.target)}
-    <div class="gb"><span>${w.done ? 'Done. +100 XP and a find' : `${w.n} of ${w.target}, worth 100 XP and a find`}</span>${tap ? stepper('weekstep', '', w.n, w.target) : ''}</div>
-    ${tap || w.done ? '' : '<p class="note">Counts itself as you tick things off.</p>'}</div>`;
+    <div class="gb"><span>${w.done ? 'Done. +100 XP and a find' : `${w.n} of ${w.target}, worth 100 XP and a find`}</span>${tap ? stepper('weekstep', '', w.n, w.target, w.taps) : ''}</div>
+    ${w.done || tap && !w.auto ? '' : `<p class="note">${tap ? 'Ticking the matching habit counts. Add any other times here.' : 'Counts itself as you tick things off.'}</p>`}</div>`;
 }
-const stepper = (act, id, at, n) => `<button class="icon ring" data-act="${act}" data-n="-1" data-id="${esc(id)}" aria-label="Take one off" ${at <= 0 ? 'disabled' : ''}>${ico('minus')}</button>
+const stepper = (act, id, at, n, own = at) => `<button class="icon ring" data-act="${act}" data-n="-1" data-id="${esc(id)}" aria-label="Take one off" ${own <= 0 ? 'disabled' : ''}>${ico('minus')}</button>
       <button class="icon ring" data-act="${act}" data-n="1" data-id="${esc(id)}" aria-label="Add one" ${at >= n ? 'disabled' : ''}>${ico(at + 1 >= n ? 'check' : 'plus')}</button>`;
 function adventureCard(a) {
   return `<li class="goal" style="--c:${area(a.cat).color}" data-key="adv-${a.id}"><div class="gt">${dot(a.cat)}<b>${say(a.name)}</b><span class="muted">${a.at} of ${a.total}</span></div>${bar(a.at, a.total)}
@@ -410,7 +430,7 @@ function viewValley() {
 
 function render() {
   const now = today();
-  if (now !== lastToday) { if (day === lastToday) day = now; lastToday = now; dogAway = false; skipped.clear(); }
+  if (now !== lastToday) { if (day === lastToday) day = now; lastToday = now; dogAway = false; lateDone.clear(); }
   paint($('#view'), { today: viewToday, ideas: viewIdeas, goals: viewGoals, valley: viewValley }[tab]());
   paint($('#tabs'), [['today', 'sun', 'Today'], ['ideas', 'bulb', 'Ideas'], ['goals', 'flag', 'Goals'], ['valley', 'hill', 'Valley']]
     .map(([k, i, n]) => `<button data-act="tab" data-v="${k}" ${k === tab ? 'aria-current="page"' : ''}>${ico(i)}<span>${n}</span></button>`).join(''));
@@ -443,7 +463,7 @@ function after(o, from, { cat, quiet } = {}) {
       g.animate([{ transform: t([1, 1]) }, { transform: t([1.12, 1.24]), offset: .35 }, { transform: t([1.04, .94]), offset: .65 }, { transform: t([1, 1]) }], { duration: 650, easing: 'ease-out' });
     }
   }
-  if (o.added && !quiet) FX.tick(dayState(day).count);
+  if (o.added && !quiet) FX.tick(dayState(o.day || day).count);
   celebrate(o);
 }
 let shown = { level: 1, into: 0, total: 0 };
@@ -484,26 +504,26 @@ function levelParty(o) {
   FX.level();
   const L = levelInfo();
   showParty(`${bits()}<div class="bigsun">${o.levelUp.level}</div><h2 tabindex="-1" autofocus>Level ${o.levelUp.level}</h2><p>${esc(o.levelUp.title)}. ${(L.need - L.into).toLocaleString()} XP to the next one.</p>
-    ${gifts(o)}${lines([...levelLines(o), ...extras(o, true), ...(o.chestReady ? ['The chest is ready'] : [])])}<div class="btns"><button class="btn main" data-act="party-close">Keep going</button></div>`);
+    ${gifts(o)}${lines([...levelLines(o), ...extras(o, true), ...(o.chestReady ? [`${chestName(o.day)} is ready`] : [])])}<div class="btns"><button class="btn main" data-act="party-close">Keep going</button></div>`);
 }
 function fullDay(o) {
   FX.full();
-  const ready = dayState(day).chest === 'ready';
+  const d = o.day || day, now = d === today(), ready = dayState(d).chest === 'ready';
   showParty(`<div class="sky dawnrise" style="--p:1">${skyBits(1)}<div class="land" aria-hidden="true">${valley(false)}</div>${S.dog.hidden ? '' : `<div class="partydog" aria-hidden="true">${dogNowAs('happy')}</div>`}</div>
-    <div class="fulltext"><h2 tabindex="-1" autofocus>That\u2019s a full day</h2><p>${day === today() ? 'Everything on your list, done. Go enjoy it.' : 'Everything on the list for that day, done.'}</p>
+    <div class="fulltext"><h2 tabindex="-1" autofocus>${now ? 'That\u2019s a full day' : `${cap(dayWord(d))} is complete`}</h2><p>${now ? 'Everything on your list, done. Go enjoy it.' : 'That finishes the whole list from that day.'}</p>
     ${lines([...(o.levelUp ? [`Level ${o.levelUp.level}, ${o.levelUp.title}`, ...levelLines(o).slice(-1)] : []), ...extras(o, true)])}
-    <div class="btns">${ready ? '<button class="btn sunny" data-act="chest">Open the chest</button>' : ''}<button class="btn ${ready ? 'clear' : 'sunny'}" data-act="party-close">Lovely</button></div></div>`, 'fullscreen');
+    <div class="btns">${ready ? `<button class="btn sunny" data-act="chest" data-d="${d}">Open ${now ? 'the chest' : 'its chest'}</button>` : ''}<button class="btn ${ready ? 'clear' : 'sunny'}" data-act="party-close">Lovely</button></div></div>`, 'fullscreen');
 }
 const dogNowAs = p => { const keep = pose; pose = p; const s = dogNow(); pose = keep; return s; };
 
-function openTheChest() {
-  const s = dayState(day);
+function openTheChest(b) {
+  const d = (b && b.d) || day, s = dayState(d);
   if (s.chest === 'open') return toast('This one is open. A new chest comes with every good day.');
   if (s.chest !== 'ready') return toast(s.count ? `${s.target - s.count} more to open the chest.` : `The chest opens with ${plural(s.target, 'good thing')}.`);
-  const o = openChest(day);
+  const o = openChest(d);
   if (!o || o.ok === false) return after(o);
   const big = o.amount >= 100;
-  showParty(`<div class="chestbox" id="cb">${chestSVG(false)}</div><h2 tabindex="-1" autofocus>Today\u2019s chest</h2><p class="amount" aria-live="polite">&nbsp;</p><div id="chestmore"></div>
+  showParty(`<div class="chestbox" id="cb">${chestSVG(false)}</div><h2 tabindex="-1" autofocus>${chestName(d)}</h2><p class="amount" aria-live="polite">&nbsp;</p><div id="chestmore"></div>
     <div class="btns"><button class="btn main" data-act="party-close">Nice</button></div>`, 'chestparty');
   const reveal = () => {
     if (!party.open || !$('#cb')) return;
@@ -569,7 +589,10 @@ function openSheet(title, body, noClose) {
 }
 const closeSheet = () => { sheet.dataset.lock = ''; sheet.close(); };
 sheet.addEventListener('cancel', e => { if (sheet.dataset.lock) e.preventDefault(); });
-sheet.addEventListener('close', () => { if (!sheet.open && !party.open && document.activeElement === document.body) refocus(); });
+sheet.addEventListener('close', () => {
+  if (S.started && !S.seen.intro) { S.seen.intro = 1; save(); }   // closing the welcome counts as having seen it
+  if (!sheet.open && !party.open && document.activeElement === document.body) refocus();
+});
 for (const d of [sheet, party]) d.addEventListener('click', e => { if (e.target === d && !d.dataset.lock) d.close(); });
 
 const radios = (name, opts, cur) => `<div class="chips wrap">${opts.map(([v, l]) => `<label class="chip"><input type="radio" name="${name}" value="${v}" ${String(v) === String(cur) ? 'checked' : ''}>${l}</label>`).join('')}</div>`;
@@ -617,7 +640,7 @@ addEventListener('submit', e => {
   if (f.id === 'moment') {
     if (!text('t')) return $('input', f).focus();
     const o = saveMoment(today(), text('t'));
-    if (!S.dog.hidden && !still()) {
+    if (!S.dog.hidden && !still() && dayState(today()).good) {
       setPose('run', 1400); render();
       const d = $('.dogspot'); if (d) d.classList.add('off');
       dogTrot(d, () => after(o, null));
@@ -803,8 +826,9 @@ const ACT = {
   toggle: (b, el) => { const r = rowsFor(day).find(x => x.kind === b.k && x.id === b.id); after(toggleItem(b.k, b.id, day), el, { cat: r && r.cat }); },
   count: (b, el) => { const r = rowsFor(day).find(x => x.id === b.id), o = bumpCount(b.id, day, +b.n); after(o, el, { cat: r && r.cat }); if (o && o.ok !== false && !o.added && +b.n > 0) { FX.tick(1); setPose('happy', 900); } },
   mini: (b, el) => { const r = rowsFor(day).find(x => x.kind === 'habit' && x.id === b.id); if (sheet.open) closeSheet(); after(toggleItem('habit', b.id, day, { mini: true }), el, { cat: r && r.cat }); },
-  late: (b, el) => after(toggleItem('habit', b.id, addDays(today(), -1)), el),
-  skip: b => { skipped.add(b.id); render(); },
+  late: (b, el) => { lateDone.add(b.id); after(toggleItem('habit', b.id, addDays(today(), -1)), el); },
+  lateskip: () => { S.seen.lateSkip = today(); save(); render(); },
+  restok: () => { S.seen.restOk = today(); save(); render(); },
   day: b => { const d = addDays(day, +b.n); if (d <= today() && d >= addDays(today(), -DAYS_BACK)) { day = d; render(); } },
   chest: openTheChest, finds: findsParty,
   dog: () => { if (pose) return; const T = dogInfo().tricks; if (!T.length) T.push('happy'); setPose(T[Math.floor(Math.random() * T.length)], 1900); render(); },

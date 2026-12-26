@@ -374,9 +374,9 @@ const WEEKLY = [
   ['Give {dog} 3 walks somewhere other than the usual loop', 'dog', 3, 100, { track: 'tap', also: ['explore'] }],
   ['Move on 5 different days, however small', 'move', 5, 100, { track: 'days:move' }],
   ['Do 100 push-ups over the week, in sets of 10', 'move', 10, 100, { track: 'tap' }],
-  ['Get to bed on time 5 nights', 'health', 5, 100, { track: 'tap' }],
-  ['Read on 5 different days, even one page', 'mind', 5, 100, { track: 'tap' }],
-  ['Finish work on time 3 days this week', 'work', 3, 100, { track: 'tap' }],
+  ['Get to bed on time 5 nights', 'health', 5, 100, { track: 'tap', like: /\bbed on time\b/i }],
+  ['Read on 5 different days, even one page', 'mind', 5, 100, { track: 'tap', like: /\bread\b/i }],
+  ['Finish work on time 3 days this week', 'work', 3, 100, { track: 'tap', like: /\bwork on time\b/i }],
   ['Reach out to 3 different mates', 'friends', 3, 100, { track: 'tap' }],
   ['Clear 5 small spots around the house', 'home', 5, 100, { track: 'tap' }],
   ['Tick something in 7 different areas of life', 'explore', 7, 100, { track: 'areas' }]
