@@ -146,7 +146,7 @@ fieldset { border: 0; padding: 0; margin: 18px 0 0; min-width: 0; } legend { fon
 
 /* ---------- Version 2 ---------- */
 :root { --gold-ink: #7a4d00; --gold-bg: #fff3d3; --gold-line: #f3d488; }
-@media (prefers-color-scheme: dark) { :root { --gold-ink: #ffd97a; --gold-bg: #33300f3d; --gold-line: #6d5a24; } }
+@media (prefers-color-scheme: dark) { :root { --gold-ink: #ffd97a; --gold-bg: #342e2b; --gold-line: #75612c; } }
 .btn.tiny { min-height: 44px; padding: 0 14px; font-size: .95rem; } .btn.tiny svg { width: 17px; height: 17px; }
 .btn.plain { background: none; border-color: transparent; color: var(--main); padding: 0 10px; }
 .btn.wide { white-space: normal; text-align: left; padding: 8px 18px; line-height: 1.2; justify-content: flex-start; width: 100%; }
@@ -261,3 +261,5 @@ details { margin-top: 18px; } summary { min-height: 44px; display: flex; align-i
 /* Small moving details run on the Valley tab only, so Today costs no battery while it is open. */
 .main .land :is(.a-bob, .a-turn, .a-wave, .a-swing, .a-smoke, .a-flame, .a-fly1, .a-fly2, .a-train, .a-wag), .small .land * { animation-play-state: paused; }
 .main .land, .small .land { will-change: transform; }
+.sky.small { min-height: calc(164px + env(safe-area-inset-top)); } .small .land { bottom: -58px; }
+@media (prefers-color-scheme: dark) { #party:not(.fullscreen), #sheet { border: 1px solid var(--line); } #sheet { border-bottom: 0; } }

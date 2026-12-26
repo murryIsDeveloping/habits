@@ -187,7 +187,7 @@ const smallHead = (title, line, P = sunAt(today())) => `<header class="sky small
 const momentDone = () => S.moments.some(m => m.d === today());
 const card = (key, title, text, inner = '') => `<div class="card now" data-key="card-${key}"><div class="card-t"><h2>${title}</h2>${text ? `<p>${text}</p>` : ''}</div>${inner}</div>`;
 const easiest = () => {
-  const open = rowsFor(today()).filter(r => r.kind === 'habit' && !r.done && r.miniText);
+  const open = rowsFor(today()).filter(r => r.kind === 'habit' && !r.done && r.miniText && r.n < 2);
   const good = open.filter(r => !r.p || r.p === part);
   return (good.length ? good : open)[0] || null;
 };
@@ -198,7 +198,7 @@ function nowCard() {
   const easyBtn = r => `<button class="btn main wide" data-act="mini" data-id="${esc(r.id)}">${ico('check')}<span>${esc(r.miniText)}</span></button>`;
   if (daysAway() >= 2) {
     const kept = [`level ${levelInfo().level}`, st.goodDays ? plural(st.goodDays, 'good day') : '', findsInfo().owned.size ? plural(findsInfo().owned.size, 'find') : ''].filter(Boolean);
-    return card('back', 'Good to see you', `Everything is still here: ${kept.join(', ')}. One small thing is plenty.`, easy ? easyBtn(easy) : '');
+    return card('back', 'Good to see you', `${cap(kept.join(', '))}, all still here. One small thing is plenty.`, easy ? easyBtn(easy) : '');
   }
   const n = pendingFinds();
   if (n) return card('finds', S.dog.hidden ? 'A parcel has arrived' : `${esc(cap(dogName()))} is back`, S.dog.hidden ? 'Something turned up overnight.' : n > 1 ? 'And carrying quite a lot.' : 'And carrying something.', `<button class="btn main" data-act="finds">Have a look</button>`);
@@ -327,7 +327,7 @@ function goalCard(g) {
 function viewGoals() {
   const open = S.goals.filter(g => !goalDone(g)), done = S.goals.filter(goalDone), A = adventureInfo();
   const sug = goalIdeasList();
-  return smallHead('Goals', 'The bigger things you are working towards') + `<section data-key="wk"><h2>This week</h2>${weekCard()}</section>
+  return smallHead('Goals', 'Bigger things to work towards') + `<section data-key="wk"><h2>This week</h2>${weekCard()}</section>
     <section data-key="adv"><div class="head"><h2>Adventures</h2>${A.canStart && A.available.length ? '<button class="btn tiny" data-act="adventures">Start one</button>' : ''}</div>
       ${A.active.length ? `<ul class="goals">${A.active.map(adventureCard).join('')}</ul>` : '<p class="empty">A few steps over a few weeks, with a keepsake at the end. No rush, they never expire.</p>'}</section>
     <section data-key="goals"><h2>Your goals</h2>
@@ -551,7 +551,7 @@ function recapParty(n = 0) {
   const R = recapInfo(true); if (!R) return;
   recapAt = n;
   const W = weekInfo(), pages = [
-    () => `<h2 tabindex="-1" autofocus>Your week</h2><div class="stats three"><div><b>${R.things}</b><span>things done</span></div><div><b>${R.goodDays}</b><span>good days</span></div><div><b>${R.xp.toLocaleString()}</b><span>XP</span></div></div>${lines([R.best, `Most time went to ${area(R.top.cat).name.toLowerCase()}, ${R.top.n} times`, ...R.stages.map(s => s.text), R.week ? 'Weekly challenge done' : ''].filter(Boolean))}`,
+    () => `<h2 tabindex="-1" autofocus>Your week</h2><div class="stats three"><div><b>${R.things}</b><span>things done</span></div><div><b>${R.goodDays}</b><span>good days</span></div><div><b>${R.xp.toLocaleString()}</b><span>XP</span></div></div>${lines([R.best, `Most often: ${area(R.top.cat).name.toLowerCase()}, ${plural(R.top.n, "time")}`, ...R.stages.map(s => s.text), R.week ? 'Weekly challenge done' : ''].filter(Boolean))}`,
     () => `<h2 tabindex="-1" autofocus>The best bits</h2>${R.moments.length ? `<ul class="mems">${R.moments.map(m => `<li>\u201c${esc(m.t)}\u201d</li>`).join('')}</ul>` : '<p>Write a line in the evenings and they will be waiting here.</p>'}`,
     () => `<h2 tabindex="-1" autofocus>${W.chosen ? 'This week' : 'Pick this week\u2019s challenge'}</h2>${W.chosen ? `<p>${say(W.chosen.title)}</p>` : weekChoices(W)}`];
   markRecap();
@@ -665,7 +665,7 @@ function moreSheet(kind, id) {
   if (kind !== 'habit') return form(kind, find(kind, id));
   const h = find('habit', id), r = rowsFor(day).find(x => x.kind === 'habit' && x.id === id);
   if (!h) return;
-  if (!h.m || !r || r.done) return form('habit', h);
+  if (!h.m || h.n && h.x <= 10 || !r || r.done) return form('habit', h);
   openSheet(say(h.t), `<p class="muted">Short on time? A small version still counts.</p>
     <div class="btns col"><button class="btn main wide" data-act="mini" data-id="${esc(id)}">${ico('check')}<span>${say(h.m)}, +10</span></button>
     <button class="btn" data-act="edit" data-k="habit" data-id="${esc(id)}">Edit this habit</button></div>`);
