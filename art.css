@@ -5,7 +5,7 @@
 @property --a-d { syntax: '<number>'; inherits: true; initial-value: 0; }
 
 .a-art, .a-dog, .a-chest, .a-find { display: block; width: 100%; height: auto; fill: none; stroke: none; stroke-width: 0; overflow: visible; }
-.a-valley { overflow: hidden; }
+.a-art { overflow: hidden; }
 
 .a-art {
   --a-far: #6fa9b4;
@@ -65,64 +65,64 @@
   --a-n: clamp(0, 1 - var(--p, 1) * 1.7, 1);
   --a-d: clamp(0, min(var(--p, 1) * 2, 2 - var(--p, 1) * 2), 1);
   transition: --a-n 1s, --a-d 1s;
-  --a-far: color-mix(in srgb, color-mix(in srgb, #6fa9b4, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-far2: color-mix(in srgb, color-mix(in srgb, #4f929a, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-hill2: color-mix(in srgb, color-mix(in srgb, #3f8a80, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-hill: color-mix(in srgb, color-mix(in srgb, #3d8f6d, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-mead: color-mix(in srgb, color-mix(in srgb, #57a566, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-mead2: color-mix(in srgb, color-mix(in srgb, #74b865, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-mead3: color-mix(in srgb, color-mix(in srgb, #93cb71, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-meadd: color-mix(in srgb, color-mix(in srgb, #4a9560, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-leaf: color-mix(in srgb, color-mix(in srgb, #459c55, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-leafd: color-mix(in srgb, color-mix(in srgb, #2f7b4f, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-leafl: color-mix(in srgb, color-mix(in srgb, #79c25d, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-pine: color-mix(in srgb, color-mix(in srgb, #2a7062, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-pined: color-mix(in srgb, color-mix(in srgb, #1f5953, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-pinel: color-mix(in srgb, color-mix(in srgb, #3b8a70, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-bark: color-mix(in srgb, color-mix(in srgb, #8a5a3c, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-barkd: color-mix(in srgb, color-mix(in srgb, #67412f, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-wood: color-mix(in srgb, color-mix(in srgb, #c08350, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-woodd: color-mix(in srgb, color-mix(in srgb, #935b38, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-woodl: color-mix(in srgb, color-mix(in srgb, #e2ad72, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-stone: color-mix(in srgb, color-mix(in srgb, #a7afbd, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-stoned: color-mix(in srgb, color-mix(in srgb, #7d8699, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-stonel: color-mix(in srgb, color-mix(in srgb, #d0d6de, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-water: color-mix(in srgb, color-mix(in srgb, #4fb0d6, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-waterd: color-mix(in srgb, color-mix(in srgb, #3590bd, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-waterl: color-mix(in srgb, color-mix(in srgb, #b9e6f2, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-wall: color-mix(in srgb, color-mix(in srgb, #fcefd8, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-walld: color-mix(in srgb, color-mix(in srgb, #e6d0ab, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-roof: color-mix(in srgb, color-mix(in srgb, #dd5f43, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-roofd: color-mix(in srgb, color-mix(in srgb, #b34535, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-blue: color-mix(in srgb, color-mix(in srgb, #4a72c4, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-blued: color-mix(in srgb, color-mix(in srgb, #36559a, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-pink: color-mix(in srgb, color-mix(in srgb, #ec76a6, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-pinkd: color-mix(in srgb, color-mix(in srgb, #c24d80, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-purple: color-mix(in srgb, color-mix(in srgb, #9474dc, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-gold: color-mix(in srgb, color-mix(in srgb, #ffc53a, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-goldd: color-mix(in srgb, color-mix(in srgb, #e09c22, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-orange: color-mix(in srgb, color-mix(in srgb, #f58d3d, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-red: color-mix(in srgb, color-mix(in srgb, #e04f38, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-redd: color-mix(in srgb, color-mix(in srgb, #b43a2c, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-teal: color-mix(in srgb, color-mix(in srgb, #22a0a8, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-teald: color-mix(in srgb, color-mix(in srgb, #177780, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-white: color-mix(in srgb, color-mix(in srgb, #fffaf0, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-cloud: color-mix(in srgb, color-mix(in srgb, #e8edf4, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-ink: color-mix(in srgb, color-mix(in srgb, #33375c, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-soil: color-mix(in srgb, color-mix(in srgb, #8d6040, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-soild: color-mix(in srgb, color-mix(in srgb, #6b4531, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-path: color-mix(in srgb, color-mix(in srgb, #ecd29c, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-pathd: color-mix(in srgb, color-mix(in srgb, #d0b07a, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-glass: color-mix(in srgb, color-mix(in srgb, #c9ecf2, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
-  --a-lime: color-mix(in srgb, color-mix(in srgb, #c6e04a, #ff8d66 calc(var(--a-d) * 13%)), #1a2160 calc(var(--a-n) * 50%));
+  --a-far: color-mix(in srgb, color-mix(in srgb, #6fa9b4, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-far2: color-mix(in srgb, color-mix(in srgb, #4f929a, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-hill2: color-mix(in srgb, color-mix(in srgb, #3f8a80, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-hill: color-mix(in srgb, color-mix(in srgb, #3d8f6d, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-mead: color-mix(in srgb, color-mix(in srgb, #57a566, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-mead2: color-mix(in srgb, color-mix(in srgb, #74b865, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-mead3: color-mix(in srgb, color-mix(in srgb, #93cb71, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-meadd: color-mix(in srgb, color-mix(in srgb, #4a9560, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-leaf: color-mix(in srgb, color-mix(in srgb, #459c55, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-leafd: color-mix(in srgb, color-mix(in srgb, #2f7b4f, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-leafl: color-mix(in srgb, color-mix(in srgb, #79c25d, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-pine: color-mix(in srgb, color-mix(in srgb, #2a7062, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-pined: color-mix(in srgb, color-mix(in srgb, #1f5953, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-pinel: color-mix(in srgb, color-mix(in srgb, #3b8a70, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-bark: color-mix(in srgb, color-mix(in srgb, #8a5a3c, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-barkd: color-mix(in srgb, color-mix(in srgb, #67412f, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-wood: color-mix(in srgb, color-mix(in srgb, #c08350, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-woodd: color-mix(in srgb, color-mix(in srgb, #935b38, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-woodl: color-mix(in srgb, color-mix(in srgb, #e2ad72, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-stone: color-mix(in srgb, color-mix(in srgb, #a7afbd, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-stoned: color-mix(in srgb, color-mix(in srgb, #7d8699, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-stonel: color-mix(in srgb, color-mix(in srgb, #d0d6de, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-water: color-mix(in srgb, color-mix(in srgb, #4fb0d6, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-waterd: color-mix(in srgb, color-mix(in srgb, #3590bd, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-waterl: color-mix(in srgb, color-mix(in srgb, #b9e6f2, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-wall: color-mix(in srgb, color-mix(in srgb, #fcefd8, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-walld: color-mix(in srgb, color-mix(in srgb, #e6d0ab, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-roof: color-mix(in srgb, color-mix(in srgb, #dd5f43, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-roofd: color-mix(in srgb, color-mix(in srgb, #b34535, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-blue: color-mix(in srgb, color-mix(in srgb, #4a72c4, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-blued: color-mix(in srgb, color-mix(in srgb, #36559a, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-pink: color-mix(in srgb, color-mix(in srgb, #ec76a6, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-pinkd: color-mix(in srgb, color-mix(in srgb, #c24d80, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-purple: color-mix(in srgb, color-mix(in srgb, #9474dc, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-gold: color-mix(in srgb, color-mix(in srgb, #ffc53a, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-goldd: color-mix(in srgb, color-mix(in srgb, #e09c22, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-orange: color-mix(in srgb, color-mix(in srgb, #f58d3d, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-red: color-mix(in srgb, color-mix(in srgb, #e04f38, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-redd: color-mix(in srgb, color-mix(in srgb, #b43a2c, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-teal: color-mix(in srgb, color-mix(in srgb, #22a0a8, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-teald: color-mix(in srgb, color-mix(in srgb, #177780, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-white: color-mix(in srgb, color-mix(in srgb, #fffaf0, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-cloud: color-mix(in srgb, color-mix(in srgb, #e8edf4, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-ink: color-mix(in srgb, color-mix(in srgb, #33375c, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-soil: color-mix(in srgb, color-mix(in srgb, #8d6040, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-soild: color-mix(in srgb, color-mix(in srgb, #6b4531, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-path: color-mix(in srgb, color-mix(in srgb, #ecd29c, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-pathd: color-mix(in srgb, color-mix(in srgb, #d0b07a, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-glass: color-mix(in srgb, color-mix(in srgb, #c9ecf2, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
+  --a-lime: color-mix(in srgb, color-mix(in srgb, #c6e04a, #ffb078 calc(var(--a-d) * 9%)), #142a69 calc(var(--a-n) * 56%));
   --a-win: color-mix(in srgb, #a9dbe6, #ffdc78 calc(var(--a-n) * 70% + var(--a-d) * 40% + 0%));
  }
 }
 
 /* Lamps and firelight: strong at night, a hint by day */
 .a-glow { opacity: calc(.12 + var(--a-n) * .88 + var(--a-d) * .25); }
-.a-stars { opacity: calc(.4 + var(--a-n) * .6); }
-.a-night { opacity: var(--a-n); }
+.a-stars { opacity: calc(.28 + var(--a-n) * .72); }
+.a-day { opacity: calc(.42 - var(--a-n) * .4 - var(--a-d) * .16); }
 
 /* Undiscovered finds */
 .a-find { --a-sil: #b4c0d4; }
@@ -147,8 +147,6 @@
 .a-fly1 { animation: a-ff 5s ease-in-out infinite alternate; }
 .a-fly2 { animation: a-ff 6.5s ease-in-out -2s infinite alternate-reverse; }
 @keyframes a-ff { 50% { opacity: .35; } to { transform: translate(8px, -7px); } }
-.a-train { animation: a-train 40s linear infinite; }
-@keyframes a-train { from { transform: translateX(0); } to { transform: translateX(520px); } }
 .a-wag { animation: a-wag .5s ease-in-out infinite alternate; }
 .a-calmwag { animation-duration: 1.3s; }
 @keyframes a-wag { from { transform: rotate(-9deg); } to { transform: rotate(13deg); } }
@@ -158,14 +156,12 @@
 @keyframes a-hop { to { transform: translateY(-6px); } }
 .a-blink { animation: a-blink 5.2s infinite; }
 @keyframes a-blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } }
-.a-lid { animation: a-lid .55s cubic-bezier(.3, 1.6, .5, 1) both; }
-@keyframes a-lid { from { transform: rotate(38deg); } }
 .a-rays { animation: a-rays .8s ease-out both; }
 @keyframes a-rays { from { transform: scale(.2); opacity: 0; } }
 .a-doing-spin { animation: a-spin .9s ease-in-out 2; }
 @keyframes a-spin { 50% { transform: scaleX(-1); } }
 .a-doing-flip { animation: a-flip .9s ease-in-out 1 both; }
-@keyframes a-flip { from { transform: rotate(180deg) translateY(-14px); } to { transform: rotate(-180deg) translateY(-14px); } }
+@keyframes a-flip { from { transform: rotate(180deg) translateY(14px); } 50% { transform: rotate(0) translateY(-22px); } to { transform: rotate(-180deg) translateY(14px); } }
 
 /* fx.js layers */
 .a-fly, .a-bit { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; }
@@ -174,5 +170,6 @@
 .a-bit:nth-child(3n) { border-radius: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
+  .a-smoke2 { transform: translate(4px, -8px) scale(1.4); opacity: .8; } .a-smoke3 { transform: translate(9px, -17px) scale(1.9); opacity: .55; }
   .a-art, .a-art *, .a-dog *, .a-chest * { animation: none !important; transition: none !important; }
 }
