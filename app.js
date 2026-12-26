@@ -54,10 +54,35 @@ const bar = (n, of, label) => `<div class="bar" ${label ? `role="progressbar" ar
 const nice = d => toDate(d).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: d.slice(0, 4) === today().slice(0, 4) ? undefined : 'numeric' });
 
 // Changes only what is different, so bars and the sun glide from old to new and focus stays where it was.
+// The valley has over a thousand shapes, so it is only parsed again when its drawing has changed.
+const drawn = new Map();
+let drawId = 0;
+function art(html, attr, p) {
+  if (!drawn.has(html)) { if (drawn.size > 12) drawn.clear(); drawn.set(html, ++drawId); }
+  return `<div class="land" data-art="${drawn.get(html)}" data-p="${Math.round(p * 5) / 5}" ${attr}></div>`;
+}
+// Its light changes in fifths, just after the sun has moved. Doing both at once would stutter on a slow phone.
+function lightArt(x) {
+  const p = x.dataset.p, first = !x.style.getPropertyValue('--p');
+  if (x._p === p) return;
+  x._p = p; clearTimeout(x._pt);
+  if (first || still()) x.style.setProperty('--p', p); else x._pt = setTimeout(() => x.style.setProperty('--p', p), 1000);
+}
+function drawArt(el) {
+  for (const x of $$('[data-art]', el)) lightArt(x);
+  for (const x of $$('[data-art]', el)) if (x._art !== x.dataset.art) {
+    const html = [...drawn].find(d => String(d[1]) === x.dataset.art), copy = document.createElement('div');
+    x._art = x.dataset.art;
+    if (!html) continue;
+    copy.innerHTML = html[0];
+    if (!x.firstChild) x.replaceChildren(...copy.childNodes); else morph(x.firstChild, copy.firstChild);
+  }
+}
 function morph(a, b) {
   if (a.isEqualNode(b)) return;
-  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && !(name === 'style' && a._art)) a.removeAttribute(name);
   for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+  if (b.hasAttribute('data-art') && a._art) return;
   const key = n => n.nodeType === 1 && n.getAttribute('data-key') || '';
   const next = [...b.childNodes], want = new Set(next.map(key).filter(Boolean));
   for (const n of [...a.childNodes]) if (key(n) && !want.has(key(n))) n.remove();
@@ -68,6 +93,7 @@ function morph(a, b) {
     if (k) hit = [...a.childNodes].find(x => key(x) === k) || null;
     else if (cur && !key(cur) && cur.nodeName === n.nodeName) hit = cur;
     if (!hit) { a.insertBefore(n, cur); continue; }
+    while (cur && cur !== hit && !key(cur)) { const x = cur.nextSibling; cur.remove(); cur = x; }
     if (hit !== cur) a.insertBefore(hit, cur); else cur = cur.nextSibling;
     if (hit.nodeType === 1) morph(hit, n); else if (hit.nodeValue !== n.nodeValue) hit.nodeValue = n.nodeValue;
   }
@@ -79,6 +105,8 @@ function paint(el, html) {
   const where = spot && spot.dataset.key;
   copy.innerHTML = html;
   morph(el, copy);
+  drawArt(el);
+  if (focus && focus.isConnected && el.contains(focus) && document.activeElement !== focus) focus.focus({ preventScroll: true });
   if (focus && focus !== document.body && !focus.isConnected || where && focus.disabled) refocus(el, where);
 }
 function refocus(el = $('#view'), where) {
@@ -91,6 +119,7 @@ function refocus(el = $('#view'), where) {
 let tab = 'today', day = today(), lastToday = day;
 let valleyTab = 'valley', part = partNow();
 let ideaCat = 'all', ideaTime = 'all', ideaSeed = 1, ideaMax = 30, moreGoals = false;
+const skipped = new Set();      // evening habits passed over this morning
 let installEvent = null, pop = null, pose = '', poseTimer, dogAway = false;
 
 function partNow() { const h = new Date().getHours(); return h >= 4 && h < 12 ? 'am' : h >= 12 && h < 18 ? 'day' : 'pm'; }
@@ -117,7 +146,7 @@ function sunAt(d) {
 
 /* ---------- Header ---------- */
 const STARS = Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 61.8 + 4) % 100}%;top:${(i * i * 7.3 + 5) % 62}%"></i>`).join('');
-const skyBits = '<div class="layer dawn"></div><div class="layer noon"></div><div class="stars">' + STARS + '</div><div class="sun"></div>';
+const skyBits = p => `<div class="air" style="--p:${p.toFixed(3)}"><div class="layer dawn"></div><div class="layer noon"></div><div class="stars">${STARS}</div><div class="sun"></div></div>`;
 
 function valley(compact) {
   const stages = {};
@@ -135,11 +164,11 @@ function dogNow() {
     pose: pose || (late() ? 'sleep' : dayState(today()).full ? 'happy' : 'sit') });
 }
 function todayHead() {
-  const L = levelInfo(), s = dayState(day), st = streakInfo();
+  const L = levelInfo(), s = dayState(day), st = streakInfo(), P = sunAt(day);
   const run = st.now > 0 ? `${ico('flame')}${st.now} day streak` : st.goodDays ? `${ico('sun')}${plural(st.goodDays, 'good day')}` : '';
   const chestText = s.chest === 'ready' ? 'Open me' : s.chest === 'open' ? 'Opened' : '';
-  return `<header class="sky main" style="--p:${sunAt(day).toFixed(3)}" data-key="head">${skyBits}
-    <div class="land" aria-hidden="true">${valley(true)}</div>
+  return `<header class="sky main" data-key="head">${skyBits(P)}
+    ${art(valley(true), 'aria-hidden="true"', P)}
     <div class="sky-in">
       <div class="top"><p>${greeting()}</p><button class="icon" data-act="settings" aria-label="Settings">${ico('gear')}</button></div>
       <h1 data-home tabindex="-1">Level <span id="lv">${L.level}</span></h1><p class="title">${esc(L.title)}</p>
@@ -151,8 +180,8 @@ function todayHead() {
       ${chestSVG(s.chest === 'open')}<span class="pips" aria-hidden="true">${s.chest === 'locked' ? Array.from({ length: s.target }, (_, i) => `<i class="${i < s.count ? 'on' : ''}"></i>`).join('') : chestText}</span></button>
   </header>`;
 }
-const smallHead = (title, line) => `<header class="sky small" style="--p:${sunAt(today()).toFixed(3)}" data-key="head">${skyBits}
-    <div class="land" aria-hidden="true">${valley(true)}</div><div class="sky-in"><h1 data-home tabindex="-1">${title}</h1><p class="title">${line}</p></div></header>`;
+const smallHead = (title, line, P = sunAt(today())) => `<header class="sky small" data-key="head">${skyBits(P)}
+    ${art(valley(true), 'aria-hidden="true"', P)}<div class="sky-in"><h1 data-home tabindex="-1">${title}</h1><p class="title">${line}</p></div></header>`;
 
 /* ---------- The one card at the top of Today ---------- */
 const momentDone = () => S.moments.some(m => m.d === today());
@@ -174,13 +203,13 @@ function nowCard() {
   const n = pendingFinds();
   if (n) return card('finds', S.dog.hidden ? 'A parcel has arrived' : `${esc(cap(dogName()))} is back`, S.dog.hidden ? 'Something turned up overnight.' : n > 1 ? 'And carrying quite a lot.' : 'And carrying something.', `<button class="btn main" data-act="finds">Have a look</button>`);
   if (part === 'am') {
-    const L = yesterdayLeft();
-    if (L.length) return card('late', 'Did last night go well?', st.usedYesterday ? `Rest day used. Your ${st.now}-day run is safe.` : 'One tap finishes yesterday.', `<div class="quick">${L.slice(0, 3).map(r => `<button class="btn" data-key="l${esc(r.id)}" data-act="late" data-id="${esc(r.id)}">${ico('check')}<span>${say(r.title)}</span></button>`).join('')}</div>`);
+    const L = yesterdayLeft().find(r => !skipped.has(r.id));
+    if (L) return card('late', 'Last night', esc(L.title), `<div class="pair"><button class="btn main" data-act="late" data-id="${esc(L.id)}">${ico('check')}Did it</button><button class="btn plain" data-act="skip" data-id="${esc(L.id)}">Skip</button></div>`);
     const R = recapInfo();
     if (R) return card('recap', 'Your week, looking good', 'Three short cards.', '<button class="btn main" data-act="recap">See it</button>');
+    if (st.usedYesterday && !s.count) return card('rest', 'Yesterday was a rest day', `Your ${st.now}-day run is safe.`);
     const m = memoryFor(day);
     if (m) return card('memory', m.label, `\u201c${esc(m.t)}\u201d`);
-    if (st.usedYesterday) return card('rest', 'Yesterday was a rest day', `Your ${st.now}-day run is safe.`);
     if (easy && !s.count) return card('easy', 'An easy one to start', '', easyBtn(easy));
   }
   if (part === 'pm') {
@@ -190,7 +219,7 @@ function nowCard() {
   }
   if (s.full) return card('full', 'That\u2019s a full day', 'Go enjoy it.');
   const sip = rowsFor(day).find(r => r.n > 1 && !r.done);
-  if (sip) return card('count', say(sip.title), `${sip.count} of ${sip.n} so far.`, `<button class="btn main" data-act="count" data-id="${esc(sip.id)}" data-n="1">${ico('plus')}One more</button>`);
+  if (sip) return card('count', say(sip.title), sip.count ? `${sip.count} of ${sip.n} so far.` : 'A little at a time through the day.', `<button class="btn main" data-act="count" data-id="${esc(sip.id)}" data-n="1" aria-label="Add one">+1</button>`);
   if (easy) return card('two', 'Got two minutes?', '', easyBtn(easy));
   return s.good ? card('good', 'A good day already', 'Anything else is a bonus.') : '';
 }
@@ -201,7 +230,7 @@ function rowHTML(r) {
   const small = [area(r.cat).name, k === 'todo' ? 'one-off' : '', r.mini ? 'two-minute version' : '', counted ? `${r.count} of ${r.n}` : ''].filter(Boolean).join(', ');
   return `<li class="row ${r.done ? 'done' : ''}" style="--c:${area(r.cat).color}" data-key="${k}-${id}">
     <button class="tick" data-act="${counted ? 'count' : 'toggle'}" data-k="${k}" data-id="${id}" data-n="1" ${counted ? `aria-label="${t}, ${r.count} of ${r.n}. Add one"` : `aria-pressed="${r.done}"`}>
-      <span class="box" ${counted ? `style="--f:${(r.count / r.n * 360).toFixed(0)}deg"` : ''}>${counted && !r.done ? `<b>${r.count}</b>` : ico('check')}</span>
+      <span class="box" ${counted ? `style="--f:${(r.count / r.n * 360).toFixed(0)}deg"` : ''}>${counted && !r.done ? (r.count ? `<b>${r.count}</b>` : ico('plus')) : ico('check')}</span>
       <span class="txt"><b>${t}</b><small>${small}</small></span><span class="xp">+${r.xp}</span></button>
     ${counted && r.count ? `<button class="icon" data-act="count" data-id="${id}" data-n="-1" aria-label="Take one off ${t}">${ico('minus')}</button>` : ''}
     ${r.gone ? '' : `<button class="icon" data-act="more" data-k="${k}" data-id="${id}" aria-label="More about ${t}">${ico('more')}</button>`}</li>`;
@@ -311,11 +340,12 @@ function viewGoals() {
 }
 
 /* ---------- Valley ---------- */
+const nextPiece = v => esc(LANDMARKS[v.cat].next[v.stage]);
 function valleyPage() {
   const L = levelInfo(), next = unlocksInfo().next, star = starsInfo();
   return `<section data-key="v-land"><h2>What you have grown</h2><ul class="rows">${valleyInfo().map(v => {
       
-      return `<li data-key="${v.cat}"><button class="slim" data-act="landmark" data-v="${v.cat}">${dot(v.cat)}<span class="txt"><b>${esc(v.name)}</b><small>${v.next ? (v.stage ? `${v.next - v.n} more for the next piece` : 'Waiting for its first piece') : 'Fully grown'}</small></span><span class="pips stage" aria-label="${v.stage} of 5 pieces">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= v.stage ? 'on' : ''}"></i>`).join('')}</span></button></li>`;
+      return `<li data-key="${v.cat}"><button class="slim" data-act="landmark" data-v="${v.cat}">${dot(v.cat)}<span class="txt"><b>${esc(v.name)}</b><small>${v.next ? `${v.next - v.n} more for ${nextPiece(v)}` : 'Fully grown'}</small></span><span class="pips stage" aria-label="${v.stage} of 5 pieces">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= v.stage ? 'on' : ''}"></i>`).join('')}</span></button></li>`;
     }).join('')}</ul>
     ${next ? `<p class="note">Level ${next.level} adds ${esc(next.name.toLowerCase())}. You are on level ${L.level}.</p>` : ''}${star.n ? `<p class="note">${plural(star.n, 'star')} of your own in the night sky.</p>` : ''}</section>`;
 }
@@ -372,14 +402,15 @@ function statsPage() {
     ${low.length ? `<div class="btns"><button class="btn" data-act="ideasfor" data-v="${low[0]}">Find ${/^[aeiou]/i.test(area(low[0]).name) ? 'an' : 'a'} ${area(low[0]).name.toLowerCase()} idea</button></div>` : ''}</section>`;
 }
 function viewValley() {
-  return `<header class="sky wide" style="--p:${sunAt(today()).toFixed(3)}" data-key="head">${skyBits}<div class="sky-in"><h1 data-home tabindex="-1">Your valley</h1></div><div class="land" data-act="land">${valley(false)}</div></header>
+  const P = sunAt(today());
+  return `<header class="sky wide" data-key="head">${skyBits(P)}<div class="sky-in"><h1 data-home tabindex="-1">Your valley</h1></div>${art(valley(false), 'data-act="land"', P)}</header>
     <section class="subnav" data-key="sub"><div class="chips">${[['valley', 'Valley'], ['finds', 'Finds'], ['treats', 'Treats'], ['moments', 'Moments'], ['stats', 'Stats']].map(([v, l]) => chip('vtab', v, valleyTab, l)).join('')}</div></section>`
     + { valley: valleyPage, finds: findsPage, treats: treatsPage, moments: momentsPage, stats: statsPage }[valleyTab]();
 }
 
 function render() {
   const now = today();
-  if (now !== lastToday) { if (day === lastToday) day = now; lastToday = now; dogAway = false; }
+  if (now !== lastToday) { if (day === lastToday) day = now; lastToday = now; dogAway = false; skipped.clear(); }
   paint($('#view'), { today: viewToday, ideas: viewIdeas, goals: viewGoals, valley: viewValley }[tab]());
   paint($('#tabs'), [['today', 'sun', 'Today'], ['ideas', 'bulb', 'Ideas'], ['goals', 'flag', 'Goals'], ['valley', 'hill', 'Valley']]
     .map(([k, i, n]) => `<button data-act="tab" data-v="${k}" ${k === tab ? 'aria-current="page"' : ''}>${ico(i)}<span>${n}</span></button>`).join(''));
@@ -406,7 +437,11 @@ function after(o, from, { cat, quiet } = {}) {
     const box = at && at.isConnected && $('.box', at);
     if (box) box.animate([{ transform: 'scale(.5)' }, { transform: 'scale(1.25)', offset: .6 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
     const g = cat && !o.stages.length && $(`.sky .land [data-cat="${cat}"]`);
-    if (g) { g.style.transformBox = 'fill-box'; g.style.transformOrigin = '50% 100%'; g.animate([{ transform: 'none' }, { transform: 'scale(1.12, 1.22)', offset: .35 }, { transform: 'scale(1.04, .94)', offset: .65 }, { transform: 'none' }], { duration: 650, easing: 'ease-out' }); }
+    const at0 = g && (g.getAttribute('transform') || '').match(/translate\((\S+) (\S+)\)(?: scale\((\S+)\))?/);
+    if (at0) { // the piece he just fed gives a small stretch from its base
+      const t = s => `translate(${at0[1]}px, ${at0[2]}px) scale(${(at0[3] || 1) * s[0]}, ${(at0[3] || 1) * s[1]})`;
+      g.animate([{ transform: t([1, 1]) }, { transform: t([1.12, 1.24]), offset: .35 }, { transform: t([1.04, .94]), offset: .65 }, { transform: t([1, 1]) }], { duration: 650, easing: 'ease-out' });
+    }
   }
   if (o.added && !quiet) FX.tick(dayState(day).count);
   celebrate(o);
@@ -444,16 +479,17 @@ function showParty(html, kind = '') {
 const lines = a => a.length ? `<ul class="lines">${a.slice(0, 4).map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
 const levelLines = o => { const u = o.levelUp; return [titleFor(u.level) !== titleFor(u.level - 1) ? `New title: ${u.title}` : '', o.unlocks.length ? `New: ${o.unlocks.map(x => x.name.toLowerCase()).join(', ')}` : ''].filter(Boolean); };
 
+const gifts = o => o.unlocks.length ? `<div class="gifts" aria-hidden="true">${o.unlocks.slice(-3).map(u => `<span>${unlockSVG(u.id)}</span>`).join('')}</div>` : '';
 function levelParty(o) {
   FX.level();
   const L = levelInfo();
   showParty(`${bits()}<div class="bigsun">${o.levelUp.level}</div><h2 tabindex="-1" autofocus>Level ${o.levelUp.level}</h2><p>${esc(o.levelUp.title)}. ${(L.need - L.into).toLocaleString()} XP to the next one.</p>
-    ${lines([...levelLines(o), ...extras(o, true), ...(o.chestReady ? ['The chest is ready'] : [])])}<div class="btns"><button class="btn main" data-act="party-close">Keep going</button></div>`);
+    ${gifts(o)}${lines([...levelLines(o), ...extras(o, true), ...(o.chestReady ? ['The chest is ready'] : [])])}<div class="btns"><button class="btn main" data-act="party-close">Keep going</button></div>`);
 }
 function fullDay(o) {
   FX.full();
   const ready = dayState(day).chest === 'ready';
-  showParty(`<div class="sky dawnrise" style="--p:1">${skyBits}<div class="land" aria-hidden="true">${valley(false)}</div>${S.dog.hidden ? '' : `<div class="partydog" aria-hidden="true">${dogNowAs('happy')}</div>`}</div>
+  showParty(`<div class="sky dawnrise" style="--p:1">${skyBits(1)}<div class="land" aria-hidden="true">${valley(false)}</div>${S.dog.hidden ? '' : `<div class="partydog" aria-hidden="true">${dogNowAs('happy')}</div>`}</div>
     <div class="fulltext"><h2 tabindex="-1" autofocus>That\u2019s a full day</h2><p>${day === today() ? 'Everything on your list, done. Go enjoy it.' : 'Everything on the list for that day, done.'}</p>
     ${lines([...(o.levelUp ? [`Level ${o.levelUp.level}, ${o.levelUp.title}`, ...levelLines(o).slice(-1)] : []), ...extras(o, true)])}
     <div class="btns">${ready ? '<button class="btn sunny" data-act="chest">Open the chest</button>' : ''}<button class="btn ${ready ? 'clear' : 'sunny'}" data-act="party-close">Lovely</button></div></div>`, 'fullscreen');
@@ -483,6 +519,7 @@ function openTheChest() {
 }
 let chestPending = false;
 party.addEventListener('close', () => {
+  if (party.open) return;                  // already showing the next thing
   party.innerHTML = ''; party.className = '';
   if (chestPending) { chestPending = false; after({ ok: true, added: false, xp: 0, levelUp: null, badges: [], stages: [], message: '' }); }
   else render();
@@ -532,7 +569,7 @@ function openSheet(title, body, noClose) {
 }
 const closeSheet = () => { sheet.dataset.lock = ''; sheet.close(); };
 sheet.addEventListener('cancel', e => { if (sheet.dataset.lock) e.preventDefault(); });
-sheet.addEventListener('close', () => { if (document.activeElement === document.body) refocus(); });
+sheet.addEventListener('close', () => { if (!sheet.open && !party.open && document.activeElement === document.body) refocus(); });
 for (const d of [sheet, party]) d.addEventListener('click', e => { if (e.target === d && !d.dataset.lock) d.close(); });
 
 const radios = (name, opts, cur) => `<div class="chips wrap">${opts.map(([v, l]) => `<label class="chip"><input type="radio" name="${name}" value="${v}" ${String(v) === String(cur) ? 'checked' : ''}>${l}</label>`).join('')}</div>`;
@@ -767,12 +804,14 @@ const ACT = {
   count: (b, el) => { const r = rowsFor(day).find(x => x.id === b.id), o = bumpCount(b.id, day, +b.n); after(o, el, { cat: r && r.cat }); if (o && o.ok !== false && !o.added && +b.n > 0) { FX.tick(1); setPose('happy', 900); } },
   mini: (b, el) => { const r = rowsFor(day).find(x => x.kind === 'habit' && x.id === b.id); if (sheet.open) closeSheet(); after(toggleItem('habit', b.id, day, { mini: true }), el, { cat: r && r.cat }); },
   late: (b, el) => after(toggleItem('habit', b.id, addDays(today(), -1)), el),
+  skip: b => { skipped.add(b.id); render(); },
   day: b => { const d = addDays(day, +b.n); if (d <= today() && d >= addDays(today(), -DAYS_BACK)) { day = d; render(); } },
   chest: openTheChest, finds: findsParty,
   dog: () => { if (pose) return; const T = dogInfo().tricks; if (!T.length) T.push('happy'); setPose(T[Math.floor(Math.random() * T.length)], 1900); render(); },
   recap: () => recapParty(0), recapnext: () => recapParty(recapAt + 1),
   week: () => openSheet('This week\u2019s challenge', `<p class="muted">Pick one. Everything since Monday counts, and it stays for the week.</p>${weekChoices(weekInfo())}`),
   choose: b => { const o = chooseWeek(b.id); if (sheet.open) closeSheet(); if (party.open) party.close(); after(o); },
+  step: (b, el) => { const g = find('goal', b.id); after(stepGoal(b.id, +b.n), el, { cat: g && g.c }); },
   weekstep: (b, el) => after(bumpWeek(+b.n), el),
   adventures: () => openSheet('Start an adventure', `<ul class="goals">${adventureInfo().available.map(a => `<li class="goal" style="--c:${area(a.c).color}"><div class="gt">${dot(a.c)}<b>${say(a.name)}</b><span class="muted">${a.total} steps</span></div><p class="step">${say(a.about)}</p><div class="btns"><button class="btn" data-act="advstart" data-id="${a.id}" aria-label="Start ${say(a.name)}">Start</button></div></li>`).join('')}</ul>`),
   advstart: b => { const o = startAdventure(b.id); closeSheet(); after(o); },
@@ -790,7 +829,7 @@ const ACT = {
   land: (b, el, e) => { const g = e.target.closest('[data-cat]'); if (g) ACT.landmark({ v: g.dataset.cat }); },
   landmark: b => {
     const v = valleyInfo().find(x => x.cat === b.v), L = LANDMARKS[b.v], c = area(b.v);
-    openSheet(esc(L.name), `<div class="bigland">${landmarkSVG(b.v, v.stage)}</div><p class="muted">${v.n ? `${plural(v.n, 'thing')} done for ${c.name.toLowerCase()}. ` : ''}${v.next ? `${v.next - v.n} more for the next piece.` : 'Fully grown.'}</p>
+    openSheet(esc(L.name), `<div class="bigland">${landmarkSVG(b.v, v.stage)}</div><p class="muted">${v.n ? `${plural(v.n, 'thing')} done for ${c.name.toLowerCase()}. ` : ''}${v.next ? `${v.next - v.n} more for ${nextPiece(v)}.` : 'Fully grown.'}</p>
       <ol class="stages">${L.stages.map((t, i) => `<li class="${i < v.stage ? 'on' : ''}" style="--c:${c.color}">${i < v.stage ? ico('check') : ''}<span>${i < v.stage ? esc(t) : i === v.stage ? `Next: ${esc(L.next[i])}` : 'Something new'}</span></li>`).join('')}</ol>
       <div class="btns"><button class="btn main" data-act="ideasfor" data-v="${b.v}">See ${c.name.toLowerCase()} ideas</button></div>`);
   },
@@ -801,7 +840,7 @@ const ACT = {
   },
   takegoal: b => { const i = goalIdeasList().find(g => g.id === b.id); after(upsert('goals', { t: i.raw, c: i.cat, n: i.n, x: i.xp, at: 0 })); },
   takehabit: b => { const s = startersList().find(x => x.id === b.id); after(upsert('habits', { t: s.raw, c: s.cat, x: s.xp, days: s.days, p: s.p, n: s.n, m: s.m, also: s.also })); habitsSheet(); },
-  pin: b => { const on = !find('treat', b.id).pin; for (const t of S.treats) t.pin = on && t.id === b.id; save(); render(); },
+  pin: b => { const on = !find('treat', b.id).pin; for (const t of S.treats) if (on && t.id === b.id) t.pin = true; else delete t.pin; save(); render(); },
   buy: (b, el) => {
     if (!armed(el, 'Tap again to get it')) { setTimeout(() => { delete el.dataset.armed; if (el.isConnected && tab === 'valley') render(); }, 3500); return; }
     delete el.dataset.armed;

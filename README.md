@@ -2,6 +2,17 @@
 
 A habit game for your phone. No accounts, no build step, works offline.
 
+## How it plays
+
+- Tick habits to raise the sun, earn XP and grow your valley. Each part of life grows its own piece of it.
+- Three good things make a good day and open the day's chest. If fewer habits are due, the target is lower.
+- The morning after a good day, the dog brings something back. In the evening there is room for one line about the best bit of the day.
+- Three small quests a day, one challenge a week, longer adventures, and treats you set for yourself.
+- A missed day uses a rest day by itself, so your run survives it.
+- The day turns over at 4am, and in the morning you can still finish last night's evening habits.
+
+Names, your daughter's age band and your moments are typed on the phone and stay there. They are never in these files.
+
 ## Put it on GitHub Pages
 
 1. On github.com, create a new **public** repository, for example `good-day`.
@@ -22,7 +33,11 @@ Progress is stored only on your phone, never in the repository. Use **Settings >
 
 ## Changing things
 
-- `data.js`: starter habits, ideas, goal suggestions, level titles.
-- Top of `app.js`: how many check-offs make a good day, bonus XP.
+- `data.js`: habits, ideas, quests, weekly challenges, adventures, goals, level titles.
+- `RULES` at the top of `core.js`: how many things make a good day, bonus XP and other numbers.
+- `art.js` and `art.css`: the drawings and their colours.
+- `app.js` and `styles.css`: the screens.
 
-Upload the changed file and the app picks it up next time it opens online. Changing the starter list does not affect habits you have already set up.
+If you add a file, list it in `sw.js` and change the version there, so it works offline.
+
+Upload the changed file and the app picks it up next time it opens online. Changing the habit list does not affect habits you have already set up.

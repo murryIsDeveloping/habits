@@ -180,7 +180,7 @@ section.first { padding-top: 12px; }
 .card.now { margin: 0 0 6px; background: var(--gold-bg); border-color: var(--gold-line); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; }
 .card-t { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; } .card.now h2 { font-size: 1.1rem; } .card.now p { color: var(--ink); font-size: .92rem; margin-top: 2px; }
 .card.now .btn { min-height: 44px; font-size: .96rem; } .card.now .wide { flex-basis: 100%; }
-.card.now .quick { display: grid; gap: 6px; flex-basis: 100%; } .quick .btn { white-space: normal; justify-content: flex-start; text-align: left; line-height: 1.2; padding: 6px 16px; } .quick svg { flex: none; }
+.pair { display: flex; gap: 2px; } .pair .btn { padding: 0 14px; }
 .line { display: flex; gap: 8px; flex: 1 1 100%; } .line input { flex: 1; min-width: 0; min-height: 46px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); padding: 0 12px; }
 h3 + p + .line { margin-top: 12px; }
 .daynav { display: flex; align-items: center; gap: 2px; margin: 0 -10px; }
@@ -251,3 +251,13 @@ details { margin-top: 18px; } summary { min-height: 44px; display: flex; align-i
 @media (max-width: 350px) { .main .title { font-size: 1rem; } .sky h1 { font-size: 2.2rem; } .dogspot { right: 100px; width: 62px; } .finds { grid-template-columns: repeat(2, 1fr); } .daynav h2 span { font-size: .85rem; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .bigland { width: min(260px, 70%); margin: 0 auto 8px; }
+.box[style] > svg { color: var(--soft); } .done .box[style] > svg { color: #fff; }
+.subnav .chips { gap: 6px; } .subnav .chip { padding: 0 10px; font-size: .9rem; }
+.findparty .btns { position: sticky; bottom: -24px; margin-bottom: -24px; padding: 10px 0 24px; background: var(--bg); }
+.gifts { display: flex; justify-content: center; gap: 10px; margin-top: 14px; } .gifts span { width: 92px; height: 92px; display: grid; place-items: center; padding: 10px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); } .gifts svg { max-height: 72px; }
+/* app.js changes the light in the valley once, after the sun has moved. */
+.sky .a-art { transition: none; }
+.air { position: absolute; inset: 0; }
+/* Small moving details run on the Valley tab only, so Today costs no battery while it is open. */
+.main .land :is(.a-bob, .a-turn, .a-wave, .a-swing, .a-smoke, .a-flame, .a-fly1, .a-fly2, .a-train, .a-wag), .small .land * { animation-play-state: paused; }
+.main .land, .small .land { will-change: transform; }
