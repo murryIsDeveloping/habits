@@ -1,7 +1,7 @@
 // Network first (so updates you push show up), saved copy when offline or slow.
 const PREFIX = 'goodday-';
-const CACHE = PREFIX + 'v3';
-const FILES = ['./', 'index.html', 'styles.css', 'art.css', 'data.js', 'core.js', 'art.js', 'fx.js', 'app.js', 'manifest.webmanifest',
+const CACHE = PREFIX + 'v4';
+const FILES = ['./', 'index.html', 'styles.css', 'art.css', 'data.js', 'core.js', 'art.js', 'fx.js', 'workouts.js', 'guides.js', 'sections.js', 'app.js', 'manifest.webmanifest',
   'fonts/fredoka.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

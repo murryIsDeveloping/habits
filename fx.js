@@ -44,6 +44,8 @@ const FX = (() => {
     unlock: safe(() => { audio(); }),
     // The day is a tune: each tick is the next note up. After ten it stays in the top octave.
     tick: safe((nth = 1) => { const n = Math.max(0, nth - 1); note(step(n < 10 ? n : 5 + n % 5)); buzz(15); }),
+    // Workout timer: a short blip counting down, a longer one to go.
+    cue: safe(go => { note(go ? 1046.5 : 659.25, 0, go ? .5 : .14, .2); buzz(go ? 60 : 15); }),
     full: safe(() => { [0, 2, 3, 5].forEach((n, i) => note(step(n), i * .09, .5, .16)); [0, 2, 3, 5, 7].forEach(n => note(step(n), .42, 1.6, .1)); buzz([20, 60, 40]); }),
     chest: safe(big => {
       note(196, 0, .14, .2); note(261.63, .09, .16, .18);

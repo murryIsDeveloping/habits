@@ -188,6 +188,7 @@ function clean(raw) {
       for (const x of _list(raw.moments)) { const t = _str(x.t, 140).trim(); if (_day(x.d) && t) m[x.d] = t; }
       return Object.keys(m).sort().map(d => ({ d, t: m[d] }));
     })(),
+    mates: items(raw.mates, m => ({ id: m.id, name: _name(m.name) || 'Friend', every: [14, 30, 90].includes(m.every) ? m.every : 30, last: _day(m.last) ? m.last : '', prev: _day(m.prev) ? m.prev : '', ref: _str(m.ref, 80) })),
     treats: Array.isArray(raw.treats) ? items(raw.treats, _CLEAN.treats) : _startTreats(),
     bought: items(raw.bought, b => ({ id: b.id, t: _str(b.t, 200) || 'Treat', x: _int(b.x, 0, 100000, 0), d: _day(b.d) ? b.d : today(), used: _day(b.used) ? b.used : '' })),
     opts: { sound: opts.sound !== false, haptics: opts.haptics !== false },
@@ -863,7 +864,33 @@ function undoTreat(id) { // the same day only
   return _act(today(), false, () => { S.bought = S.bought.filter(x => x !== b); return { days: [] }; });
 }
 
+/* ---------- Keep in touch ---------- */
+function saveMate({ id, name, every }) {
+  const n = _name(name), m = S.mates.find(x => x.id === id), e = [14, 30, 90].includes(every) ? every : 30;
+  if (!n) return false;
+  if (m) Object.assign(m, { name: n, every: e }); else S.mates.push({ id: uid(), name: n, every: e, last: '', prev: '', ref: '' });
+  save();
+  return true;
+}
+function removeMate(id) { S.mates = S.mates.filter(m => m.id !== id); return save(); }
+function talkedTo(id) { // a second tap on the same day takes it back
+  const m = S.mates.find(x => x.id === id), d = today();
+  if (!m) return _no();
+  if (m.last === d) {
+    const ref = m.ref, on = S.log.some(l => l.k === 'todo' && l.ref === ref && l.d === d);
+    m.last = m.prev; m.prev = ''; m.ref = '';
+    const o = on ? toggleItem('todo', ref, d) : { ..._blankOutcome(), ok: true };
+    S.todos = S.todos.filter(t => t.id !== ref);
+    save();
+    return o;
+  }
+  const ref = uid();
+  Object.assign(m, { prev: m.last, last: d, ref });
+  return logPast({ id: ref, t: `Caught up with ${m.name}`, c: 'friends', x: 10 }, d);
+}
+
 /* ---------- Adding, editing, deleting ---------- */
+
 function _norm(list, i) { // accepts the short keys used in storage and the long ones used in the reads
   const o = { ...i };
   if (o.t === undefined) o.t = o.raw !== undefined ? o.raw : o.title;

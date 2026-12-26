@@ -308,12 +308,16 @@ function ideaRow(i) {
     ${i.own ? `<button class="icon" data-act="edit" data-k="idea" data-id="${esc(i.id)}" aria-label="Edit ${t}">${ico('more')}</button>` : ''}
     ${i.done ? '<span class="tag">Done</span>' : `<button class="btn tiny ${i.added ? 'on' : ''}" data-act="take" data-id="${esc(i.id)}" aria-label="${i.added ? 'Remove from' : 'Add to'} today: ${t}">${i.added ? 'Added' : 'Add'}</button>`}</li>`;
 }
+const SEC = makeSections({ $, esc, say, ico, dot, bar, plural, still, armed, sheet: $('#sheet'), render: () => render(), after: (...a) => after(...a), openSheet: (...a) => openSheet(...a), closeSheet: () => closeSheet(), smallHead });
 const chip = (act, v, cur, label) => `<button class="chip" data-act="${act}" data-v="${v}" aria-pressed="${v === cur}">${label}</button>`;
 function viewIdeas() {
+  const inside = SEC.view();
+  if (inside) return inside;
   const rnd = s => { let h = ideaSeed; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
   const list = ideasList().filter(i => (ideaCat === 'all' || i.cat === ideaCat || i.also.includes(ideaCat)) && (ideaTime === 'all' || i.time === ideaTime))
     .sort((a, b) => !!b.own - !!a.own || b.suits - a.suits || rnd(a.raw) - rnd(b.raw));
   return smallHead('Ideas', 'Good ways to spend some time') + `<section data-key="ideas">
+    ${SEC.tiles()}
     <div class="chips">${chip('icat', 'all', ideaCat, 'Everything')}${Object.entries(CATS).map(([k, c]) => chip('icat', k, ideaCat, c.name)).join('')}</div>
     <div class="chips">${chip('itime', 'all', ideaTime, 'Any length')}${Object.entries(LENGTHS).map(([k, n]) => chip('itime', k, ideaTime, n)).join('')}</div>
     <div class="btns"><button class="btn" data-act="reshuffle">${ico('shuffle')}Shuffle</button><button class="btn" data-act="new" data-k="idea">${ico('plus')}Save my own idea</button></div>
@@ -689,8 +693,9 @@ function moreSheet(kind, id) {
   const h = find('habit', id), r = rowsFor(day).find(x => x.kind === 'habit' && x.id === id);
   if (!h) return;
   if (!h.m || h.n && h.x <= 10 || !r || r.done) return form('habit', h);
+  const fit = h.c === 'move' && day === today() && /workout|strength|exercise|train/i.test(h.t);
   openSheet(say(h.t), `<p class="muted">Short on time? A small version still counts.</p>
-    <div class="btns col"><button class="btn main wide" data-act="mini" data-id="${esc(id)}">${ico('check')}<span>${say(h.m)}, +10</span></button>
+    <div class="btns col">${fit ? `<button class="btn wide" data-act="gofit">${ico('bolt')}<span>Do a guided 20 minute workout</span></button>` : ''}<button class="btn main wide" data-act="mini" data-id="${esc(id)}">${ico('check')}<span>${say(h.m)}, +10</span></button>
     <button class="btn" data-act="edit" data-k="habit" data-id="${esc(id)}">Edit this habit</button></div>`);
 }
 const daysText = d => d.length === 7 ? 'Every day' : WEEK.filter(x => d.includes(x)).map(x => SHORT[x]).join(', ');
@@ -822,7 +827,8 @@ function armed(el, text) {
   return false;
 }
 const ACT = {
-  tab: b => { tab = b.v; day = today(); ideaMax = 30; render(); scrollTo(0, 0); },
+  ...SEC.ACT,
+  tab: b => { SEC.close(); tab = b.v; day = today(); ideaMax = 30; render(); scrollTo(0, 0); },
   toggle: (b, el) => { const r = rowsFor(day).find(x => x.kind === b.k && x.id === b.id); after(toggleItem(b.k, b.id, day), el, { cat: r && r.cat }); },
   count: (b, el) => { const r = rowsFor(day).find(x => x.id === b.id), o = bumpCount(b.id, day, +b.n); after(o, el, { cat: r && r.cat }); if (o && o.ok !== false && !o.added && +b.n > 0) { FX.tick(1); setPose('happy', 900); } },
   mini: (b, el) => { const r = rowsFor(day).find(x => x.kind === 'habit' && x.id === b.id); if (sheet.open) closeSheet(); after(toggleItem('habit', b.id, day, { mini: true }), el, { cat: r && r.cat }); },
@@ -840,6 +846,7 @@ const ACT = {
   adventures: () => openSheet('Start an adventure', `<ul class="goals">${adventureInfo().available.map(a => `<li class="goal" style="--c:${area(a.c).color}"><div class="gt">${dot(a.c)}<b>${say(a.name)}</b><span class="muted">${a.total} steps</span></div><p class="step">${say(a.about)}</p><div class="btns"><button class="btn" data-act="advstart" data-id="${a.id}" aria-label="Start ${say(a.name)}">Start</button></div></li>`).join('')}</ul>`),
   advstart: b => { const o = startAdventure(b.id); closeSheet(); after(o); },
   advstep: (b, el) => after(stepAdventure(b.id), el), advundo: b => after(undoAdventure(b.id)),
+  gofit: () => { closeSheet(); tab = 'ideas'; SEC.ACT.section({ v: 'fitness' }); },
   add: () => form('todo'), new: b => form(b.k), newhabit: () => form('todo', null, true),
   more: b => moreSheet(b.k, b.id), edit: b => form(b.k, find(b.k, b.id)),
   habits: habitsSheet, settings: settingsSheet, people: () => peopleSheet(), close: closeSheet,
@@ -848,7 +855,7 @@ const ACT = {
   reshuffle: () => { ideaSeed = Math.floor(Math.random() * 1e9); render(); },
   icat: b => { ideaCat = b.v; ideaMax = 30; render(); }, itime: b => { ideaTime = b.v; ideaMax = 30; render(); },
   moreideas: () => { ideaMax += 60; render(); }, moregoals: () => { moreGoals = true; render(); },
-  ideasfor: b => { if (sheet.open) closeSheet(); tab = 'ideas'; ideaCat = b.v; ideaTime = 'all'; render(); scrollTo(0, 0); },
+  ideasfor: b => { SEC.close(); if (sheet.open) closeSheet(); tab = 'ideas'; ideaCat = b.v; ideaTime = 'all'; render(); scrollTo(0, 0); },
   vtab: b => { valleyTab = b.v; render(); }, treats: () => { tab = 'valley'; valleyTab = 'treats'; render(); scrollTo(0, 0); },
   land: (b, el, e) => { const g = e.target.closest('[data-cat]'); if (g) ACT.landmark({ v: g.dataset.cat }); },
   landmark: b => {

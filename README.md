@@ -34,6 +34,8 @@ Progress is stored only on your phone, never in the repository. Use **Settings >
 ## Changing things
 
 - `data.js`: habits, ideas, quests, weekly challenges, adventures, goals, level titles.
+- `workouts.js`: exercises, workouts and timings.
+- `guides.js`: romance, family and friends guides, questions and date ideas.
 - `RULES` at the top of `core.js`: how many things make a good day, bonus XP and other numbers.
 - `art.js` and `art.css`: the drawings and their colours.
 - `app.js` and `styles.css`: the screens.
