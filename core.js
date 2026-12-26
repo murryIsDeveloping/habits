@@ -47,7 +47,8 @@ const dstr = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0'
 const toDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); }; // noon, so clock changes never shift the date
 const addDays = (s, n) => { const d = toDate(s); d.setDate(d.getDate() + n); return dstr(d); };
 const today = () => { const d = new Date(); if (d.getHours() < RULES.turnover) d.setDate(d.getDate() - 1); return dstr(d); };
-const monday = s => addDays(s, -((toDate(s).getDay() + 6) % 7));
+const _mondays = new Map(); // asked for every log entry, so remembered
+const monday = s => { let m = _mondays.get(s); if (!m) _mondays.set(s, m = addDays(s, -((toDate(s).getDay() + 6) % 7))); return m; };
 const _diff = (a, b) => Math.round((toDate(b) - toDate(a)) / 864e5);
 const _own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const _day = d => typeof d === 'string' && /^20\d\d-\d\d-\d\d$/.test(d) && dstr(toDate(d)) === d;
@@ -326,7 +327,7 @@ function valleyInfo() {
   const n = _areaCounts();
   return Object.keys(CATS).map(c => {
     const stage = _stageOf(n[c] || 0), l = _art(() => LANDMARKS[c], null);
-    return { cat: c, n: n[c] || 0, stage, next: RULES.stages[stage] || null, name: (l && l.name) || CATS[c].name, text: stage ? _stageText(c, stage) : '', nextText: stage < RULES.stages.length ? _stageText(c, stage + 1) : '' };
+    return { cat: c, n: n[c] || 0, stage, next: RULES.stages[stage] || null, name: (l && l.name) || CATS[c].name, text: stage ? _stageText(c, stage) : '', nextText: stage < RULES.stages.length ? (l && l.next && l.next[stage]) || '' : '' };
   });
 }
 
@@ -496,7 +497,7 @@ function _act(d, added, change) {
   o.xp = _total() - before;
   o.message = [message, o.full && 'Whole list done. That is a full day. Go enjoy it.', o.week && 'Weekly challenge done, and a find is waiting.', o.setDone && `${o.setDone.name} set complete.`,
     o.quests === 'all' && 'All three quests done.', o.back && 'Good to see you. One small thing is plenty.', o.chestReady && !o.full && 'A good day. The chest is ready.',
-    ...o.stages.map(s => s.text), o.badges.length && `New badge: ${o.badges.map(b => b.name).join(', ')}.`].filter(Boolean).slice(0, 3).join(' ');
+    ...o.stages.map(s => (/[.!?]$/.test(s.text) ? s.text : s.text + '.')), o.badges.length && `New badge: ${o.badges.map(b => b.name).join(', ')}.`].filter(Boolean).slice(0, 3).join(' ');
   Object.assign(o, extra);
   o.saved = save();
   return o;
@@ -679,13 +680,13 @@ const _running = () => ADVENTURES.filter(a => _own(S.adv, a.id) && !S.adv[a.id].
 function adventureInfo() {
   const show = a => {
     const s = _own(S.adv, a.id) ? S.adv[a.id] : { at: 0, on: '', end: '' }, next = a.steps[s.at];
-    return { id: a.id, name: a.name, cat: a.c, about: fill(a.about), at: Math.min(s.at, a.steps.length), total: a.steps.length, bonus: a.bonus, next: next && !s.end ? { title: fill(next[0]), xp: next[1] } : null, done: a.steps.slice(0, s.at).map(x => fill(x[0])), day: s.end };
+    return { id: a.id, name: a.name, cat: a.c, c: a.c, about: fill(a.about), at: Math.min(s.at, a.steps.length), total: a.steps.length, bonus: a.bonus, next: next && !s.end ? { title: fill(next[0]), xp: next[1] } : null, done: a.steps.slice(0, s.at).map(x => fill(x[0])), day: s.end };
   };
   const active = _running();
   return {
     active: active.map(show), canStart: active.length < RULES.adventures,
     available: ADVENTURES.filter(a => !_own(S.adv, a.id) && _fits(a) && !(S.dog.hidden && a.c === 'dog')).map(show),
-    finished: Object.entries(S.adv).filter(([, a]) => a.end).map(([id, a]) => ({ id, name: a.name, cat: a.c, day: a.end })).sort((a, b) => a.day.localeCompare(b.day))
+    finished: Object.entries(S.adv).filter(([, a]) => a.end).map(([id, a]) => ({ id, name: a.name, cat: a.c, c: a.c, day: a.end })).sort((a, b) => a.day.localeCompare(b.day))
   };
 }
 function startAdventure(id) {
@@ -887,8 +888,8 @@ function upsert(list, item) {
     if (next.pin) for (const t of S.treats) if (t !== next) delete t.pin;
     if (list === 'todos') for (const l of S.log) if (l.k === 'todo' && l.ref === id) { Object.assign(l, { t: next.t, c: next.c, x: l.low ? Math.min(RULES.lowXp, next.x) : next.x }); if (next.also) l.also = next.also; else delete l.also; }
     if (list === 'goals') {
-      const r = _syncGoal(next, d), wasBack = r.days.filter(x => x !== d || (old && next.at < old.at));
-      for (const x of wasBack) _settle(x, false, false);
+      const r = _syncGoal(next, d);
+      for (const x of r.days) _settle(x, false, false);
       return { base: r.base, days: [d], item: next, message: r.reached ? `Goal reached: ${fill(next.t)}.` : '' };
     }
     return { item: next };

@@ -43,6 +43,7 @@ const STARTERS = [
   ['Read with {kid} at bedtime', 'family', 20, ALL, 0, 'Read {kid} one page or one short poem', { g: 'My daughter', kid: 'little kid', also: ['mind'], p: 'pm' }],
   ['Ask {kid} about her day and just listen', 'family', 10, ALL, 0, 'Ask {kid} for the best bit of her day', { g: 'My daughter', kid: 'kid teen', p: 'pm' }],
   ['Eat dinner together with no screens', 'family', 20, ALL, 0, 'Put the phones away for the first two minutes of dinner', { g: 'My daughter', kid: 'any', also: ['partner'], p: 'pm' }],
+  ['Tell {kid} one thing I loved about today at bedtime', 'family', 10, ALL, 0, 'Give {kid} a proper goodnight hug', { g: 'My daughter', kid: 'any', p: 'pm' }],
   // My partner
   ['Spend ten minutes with {partner}, no screens', 'partner', 20, ALL, 1, 'Give {partner} a proper hug and ask one real question', { g: 'My partner', p: 'pm' }],
   ['Do one thing that makes life easier for {partner}', 'partner', 10, ALL, 0, 'Make {partner} a drink without being asked', { g: 'My partner' }],
